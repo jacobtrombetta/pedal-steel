@@ -39,9 +39,7 @@ fn parse_positions(pos_strs: Vec<String>) -> Result<Vec<Position>, String> {
         return Ok(vec![Position::Open]);
     }
 
-    pos_strs.iter()
-        .map(|s| parse_position(s))
-        .collect()
+    pos_strs.iter().map(|s| parse_position(s)).collect()
 }
 
 /// Serializable version of NeckPositions for WASM
@@ -70,17 +68,14 @@ pub fn get_chord_positions(
     positions: Vec<String>,
 ) -> Result<JsValue, JsValue> {
     let guitar = Guitar::new("Pedal Steel", tuning);
-    let position = parse_positions(positions)
-        .map_err(|e| JsValue::from_str(&e))?;
+    let position = parse_positions(positions).map_err(|e| JsValue::from_str(&e))?;
 
     let chord = Chord::from_regex(chord_name)
         .map_err(|e| JsValue::from_str(&format!("Invalid chord: {e}")))?;
 
     let neck_positions = identify_notes_on_neck(&guitar, &position, &chord.notes());
-    let wasm_positions: Vec<WasmNeckPosition> = neck_positions
-        .iter()
-        .map(WasmNeckPosition::from)
-        .collect();
+    let wasm_positions: Vec<WasmNeckPosition> =
+        neck_positions.iter().map(WasmNeckPosition::from).collect();
 
     serde_wasm_bindgen::to_value(&wasm_positions)
         .map_err(|e| JsValue::from_str(&format!("Serialization error: {e}")))
@@ -95,20 +90,18 @@ pub fn get_scale_positions(
     positions: Vec<String>,
 ) -> Result<JsValue, JsValue> {
     let guitar = Guitar::new("Pedal Steel", tuning);
-    let position = parse_positions(positions)
-        .map_err(|e| JsValue::from_str(&e))?;
+    let position = parse_positions(positions).map_err(|e| JsValue::from_str(&e))?;
 
     // Create scale string in the format rust-music-theory expects
     let scale_str = format!("{} {}", root_note, scale_type);
 
-    let scale = Scale::from_regex(&scale_str)
-        .map_err(|e| JsValue::from_str(&format!("Invalid scale: {} (error: {:?})", scale_str, e)))?;
+    let scale = Scale::from_regex(&scale_str).map_err(|e| {
+        JsValue::from_str(&format!("Invalid scale: {} (error: {:?})", scale_str, e))
+    })?;
 
     let neck_positions = identify_notes_on_neck(&guitar, &position, &scale.notes());
-    let wasm_positions: Vec<WasmNeckPosition> = neck_positions
-        .iter()
-        .map(WasmNeckPosition::from)
-        .collect();
+    let wasm_positions: Vec<WasmNeckPosition> =
+        neck_positions.iter().map(WasmNeckPosition::from).collect();
 
     serde_wasm_bindgen::to_value(&wasm_positions)
         .map_err(|e| JsValue::from_str(&format!("Serialization error: {e}")))
@@ -122,8 +115,7 @@ pub fn get_notes_positions(
     positions: Vec<String>,
 ) -> Result<JsValue, JsValue> {
     let guitar = Guitar::new("Pedal Steel", tuning_str);
-    let position = parse_positions(positions)
-        .map_err(|e| JsValue::from_str(&e))?;
+    let position = parse_positions(positions).map_err(|e| JsValue::from_str(&e))?;
 
     // Use the tuning function to parse notes
     let notes_str = notes.join(", ");
@@ -136,10 +128,8 @@ pub fn get_notes_positions(
     let note_list: Vec<Note> = pitches.iter().map(|p| Note::new(*p, 0)).collect();
 
     let neck_positions = identify_notes_on_neck(&guitar, &position, &note_list);
-    let wasm_positions: Vec<WasmNeckPosition> = neck_positions
-        .iter()
-        .map(WasmNeckPosition::from)
-        .collect();
+    let wasm_positions: Vec<WasmNeckPosition> =
+        neck_positions.iter().map(WasmNeckPosition::from).collect();
 
     serde_wasm_bindgen::to_value(&wasm_positions)
         .map_err(|e| JsValue::from_str(&format!("Serialization error: {e}")))
