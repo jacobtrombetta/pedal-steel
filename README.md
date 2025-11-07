@@ -2,6 +2,16 @@
 
 A command line tool for inspecting pedal steel guitar necks, tunings, and copedents. Visualize scales and chords across different pedal and lever positions on a 10-string pedal steel guitar.
 
+## Interactive Web Demo
+
+Try the live WASM-powered visualizer:
+**[https://jacobtrombetta.github.io/pedal-steel/](https://jacobtrombetta.github.io/pedal-steel/)**
+
+Features:
+- Visualize notes, chords, and scales on an interactive neck grid
+- Select multiple copedent positions (pedals and levers)
+- Customize tuning and see results in real-time
+
 ## Features
 
 - **List available scales and chords** - View all supported scale and chord types
@@ -177,10 +187,39 @@ pedal-steel/
 │   ├── copedent.rs   # Pedal and lever change definitions
 │   ├── guitar.rs     # Guitar/neck representation and note identification
 │   ├── tunings.rs    # Tuning string parsing
-│   └── display.rs    # Pretty-printing for CLI output
+│   ├── display.rs    # Pretty-printing for CLI output
+│   └── wasm.rs       # WebAssembly bindings for web demo
+├── www/
+│   └── index.html    # Interactive web visualizer
+├── .github/workflows/
+│   └── deploy.yml    # GitHub Pages deployment
 ├── Cargo.toml        # Rust dependencies
+├── WASM_DEMO.md      # Web demo documentation
+├── GITHUB_PAGES.md   # Deployment guide
 └── README.md         # This file
 ```
+
+## Web Demo Development
+
+The interactive web visualizer is built with WebAssembly. To run it locally:
+
+```bash
+# Install wasm-pack (one time only)
+cargo install wasm-pack
+
+# Build the WASM module
+wasm-pack build --target web --out-dir www/pkg
+
+# Start a local server
+cd www
+python3 -m http.server 8080
+
+# Visit http://localhost:8080
+```
+
+See [WASM_DEMO.md](./WASM_DEMO.md) for detailed documentation about the web interface.
+
+The demo automatically deploys to GitHub Pages on every push to `main`. See [GITHUB_PAGES.md](./GITHUB_PAGES.md) for deployment details.
 
 ## Development
 

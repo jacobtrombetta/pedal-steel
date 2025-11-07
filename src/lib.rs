@@ -6,3 +6,6 @@ pub mod copedent;
 pub mod display;
 pub mod guitar;
 pub mod tunings;
+
+#[cfg(target_arch = "wasm32")]
+pub mod wasm;
